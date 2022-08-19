@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  schedule:
+    - cron: "0 2 1 * *"
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Install acme.sh
+      run: |
+                curl https://get.acme.sh | sh
+    - name: Issue Certificates
+      env:
+        ACME: /home/runner/.acme.sh/acme.sh
+        DP_Id: ${{ secrets.DP_Id }}
+        DP_Key: ${{ secrets.DP_Key }}
+      run: |
+        mkdir -p ./ssl/example.com
+        $ACME --issue --dns dns_cf -d example.com -d '*.example.com' -k ec-256
+        $ACME --installcert --ecc -d example.com -d '*.example.com' --ca-file ./ssl/example.com/chain.pem --cert-file ./ssl/example.com/cert.pem --key-file ./ssl/example.com/key.pem --fullchain-file ./ssl/example.com/fullchain.pem
+        zip -r ssl.zip ssl        
+    - name: Get current date
+      id: date
+      run: echo "::set-output name=date::$(date +'%Y-%m-%d')"
+    - name: Create Release
+      id: create_release
+      uses: actions/create-release@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GIT_TOKEN }}
+      with:
+        tag_name: v${{ steps.date.outputs.date }}
+        release_name: ${{ steps.date.outputs.date }}
+        body: |
+                    Renew certificate files at ${{ steps.date.outputs.date }}
+        draft: false
+        prerelease: false
+    - name: Upload Release Asset
+      id: upload_release_asset
+      uses: actions/upload-release-asset@v1
+      env:
+        GITHUB_TOKEN: ${{ secrets.GIT_TOKEN }}
+      with:
+        upload_url: ${{ steps.create_release.outputs.upload_url }}
+        asset_path: ./ssl.zip
+        asset_name: ssl.zip
+        asset_content_type: application/zip
+    - name: Send Email
+      uses: dawidd6/action-send-mail@v2.2.0
+      with:
+        server_address: smtp.exmail.qq.com
+        server_port: 465
+        username: ${{ secrets.MAIL_USERNAME }}
+        password: ${{ secrets.MAIL_PASSWORD }}
+        subject: Auto ACME
+        body: Renew certificate files is complete! Download on ${{ steps.upload_release_asset.outputs.browser_download_url }}.
+        to: 1102304904@qq.com
+        from: GitHub Workflow
+        attachments: ./ssl.zip
