@@ -13,7 +13,7 @@ jobs:
     steps:
     - name: Install acme.sh
       run: |
-                curl https://get.acme.sh | sh
+                curl https://get.acme.sh | sh -s email=1102304904@qq.com
     - name: Issue Certificates
       env:
         ACME: /home/runner/.acme.sh/acme.sh
