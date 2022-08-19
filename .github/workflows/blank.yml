@@ -20,7 +20,7 @@ jobs:
         DP_Id: ${{ secrets.DP_Id }}
         DP_Key: ${{ secrets.DP_Key }}
       run: |
-        mkdir -p ./ssl/example.com
+        mkdir -p ./ssl/llcns.eu.org
         $ACME --issue --dns dns_dp -d llcns.eu.org -d '*.llcns.eu.org' -d '*.b.llcns.eu.org' -k ec-256
         $ACME --installcert --ecc -d llcns.eu.org -d '*.llcns.eu.org' -d '*.b.llcns.eu.org' --ca-file ./ssl/llcns.eu.org/chain.pem --cert-file ./ssl/llcns.eu.org/cert.pem --key-file ./ssl/llcns.eu.org/key.pem --fullchain-file ./ssl/llcns.eu.org/fullchain.pem
         zip -r ssl.zip ssl        
