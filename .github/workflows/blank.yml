@@ -49,15 +49,4 @@ jobs:
         asset_path: ./ssl.zip
         asset_name: ssl.zip
         asset_content_type: application/zip
-    - name: Send Email
-      uses: dawidd6/action-send-mail@v2.2.0
-      with:
-        server_address: smtp.exmail.qq.com
-        server_port: 465
-        username: ${{ secrets.MAIL_USERNAME }}
-        password: ${{ secrets.MAIL_PASSWORD }}
-        subject: Auto ACME
-        body: Renew certificate files is complete! Download on ${{ steps.upload_release_asset.outputs.browser_download_url }}.
-        to: 1102304904@qq.com
-        from: GitHub Workflow
-        attachments: ./ssl.zip
+   
