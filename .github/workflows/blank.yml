@@ -21,8 +21,8 @@ jobs:
         DP_Key: ${{ secrets.DP_Key }}
       run: |
         mkdir -p ./ssl/example.com
-        $ACME --issue --dns dns_cf -d example.com -d '*.example.com' -k ec-256
-        $ACME --installcert --ecc -d example.com -d '*.example.com' --ca-file ./ssl/example.com/chain.pem --cert-file ./ssl/example.com/cert.pem --key-file ./ssl/example.com/key.pem --fullchain-file ./ssl/example.com/fullchain.pem
+        $ACME --issue --dns dns_dp -d llcns.eu.org -d '*.llcns.eu.org' -d '*.b.llcns.eu.org' -k ec-256
+        $ACME --installcert --ecc -d llcns.eu.org -d '*.llcns.eu.org' -d '*.b.llcns.eu.org' --ca-file ./ssl/llcns.eu.org/chain.pem --cert-file ./ssl/llcns.eu.org/cert.pem --key-file ./ssl/llcns.eu.org/key.pem --fullchain-file ./ssl/llcns.eu.org/fullchain.pem
         zip -r ssl.zip ssl        
     - name: Get current date
       id: date
