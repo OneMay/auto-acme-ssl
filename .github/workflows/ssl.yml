@@ -1,4 +1,4 @@
-name: CI
+name: CI-ssl2
 
 on:
   schedule:
